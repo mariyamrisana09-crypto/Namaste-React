@@ -6,21 +6,17 @@ class UserClass extends React.Component{
     constructor(props){
        
         super(props);
-         console.log("child constructor"+this.props.name)
+        
         this.state = {
             count : 0,
-            name : null
+            name : null,
+            userInfo : {
+                name: "dummy"
+            }
         }
     }
 
-    componentDidMount (){
-        console.log("child mount"+this.props.name); 
-    }
-
-
-
     render(){
-        console.log("child render"+this.props.name);
         
         return(
             <div className="user-card">

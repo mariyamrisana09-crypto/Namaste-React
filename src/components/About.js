@@ -4,19 +4,7 @@ import React from "react";
 
 class About extends React.Component {
 
-    constructor(){
-        super();
-        console.log("parent constructor");
-        
-    }
-
-    componentDidMount (){
-        console.log("parent mount"); 
-    }
-
-
     render(){
-        console.log("parend render");
         
       return(
         <div>

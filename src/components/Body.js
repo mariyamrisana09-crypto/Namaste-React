@@ -4,10 +4,12 @@ import { useState, useEffect } from "react";
 import Shimmer from "../components/Shimmer";
 import {CDN_URL_RESTAURANT_LIST} from "../utils/constants";
 import { Link } from "react-router-dom";
+import useOnlineStatus from "../utils/useOnlineStatus";
 
 const Body = () => {
   const [listofRestaurant, setlistofRestaurant] = useState([]);
   const [filteredListRestaurant, setFilteredListRestaurant] = useState([]);
+  const onlineStatus = useOnlineStatus();
 
   const [searchText, setSearchText] = useState("");
 
@@ -29,6 +31,12 @@ const Body = () => {
     
   };
 
+  if(onlineStatus === false){
+    return(
+      <h1>Looks like you are offline check your connecion</h1>
+    )
+  }
+
   return listofRestaurant.length === 0 ?( <Shimmer /> ): (
     <div className="body">
       <div className="search-bar">
@@ -38,16 +46,27 @@ const Body = () => {
           value={searchText}
           onChange={(e) => {
             setSearchText(e.target.value);
+            console.log(searchText);
+            
           }}
         />
         <button className="seach-button" onClick={()=>{
-            const filteredRestaurant=listofRestaurant.filter((res)=>{
-               const name= res.card?.name??res.card?.card?.info?.name;
-                 console.log("Restaurant name:", name);
-               return (name ?? "").toLowerCase().includes(searchText.toLowerCase())
+            const filteredRes=listofRestaurant.filter((res)=>{
+               const cuisines= res.info?.cuisines;
+               const name = res.info?.name;
+
+               const matchName = name.toLowerCase().includes(searchText.toLocaleLowerCase());
+               const matchCuisine = cuisines.some((cuisine)=>
+                cuisine.toLowerCase().includes(searchText.toLowerCase())
+               );
+
+               return matchCuisine || matchName;
                 
             })
-            setFilteredListRestaurant(filteredRestaurant);
+            console.log("filter res",filteredRes);
+            
+            setFilteredListRestaurant(filteredRes);
+             
             
         }}>Search</button>
 
@@ -55,9 +74,9 @@ const Body = () => {
           className="filter-button"
           onClick={() => {
             const filteredRestaurant = listofRestaurant.filter((res) => {
-              // const rating =
-              //   res.card?.avgRating ?? res.card?.card?.info?.avgRating;
-              // return rating > 4.3;
+              const rating =
+                res.card?.avgRating ?? res.card?.card?.info?.avgRating;
+              return rating > 4.3;
               console.log(res.info.id)
             });
             setFilteredListRestaurant(filteredRestaurant);

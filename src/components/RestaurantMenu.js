@@ -1,29 +1,19 @@
-import { useState, useEffect } from "react";
 import Shimmer from "./Shimmer";
-import { APP_RESTAURANT_MENU } from "../utils/constants";
 import { useParams } from "react-router-dom";
 import { RESTAURANT_IMG } from "../utils/constants";
+import useRestaurantMenu from "../utils/useRestaurant";
 
 const RestaurantMenu = () => {
-  const [resInfo, setResInfo] = useState(null);
+
   const { resId } = useParams();
-  {
-    console.log(resId);
-  }
+  console.log("resmenu= " + resId);
+  
+  const resInfo = useRestaurantMenu(resId);
 
-  useEffect(() => {
-    fetchMenu();
-  }, []);
-
-  const fetchMenu = async () => {
-    const data = await fetch(APP_RESTAURANT_MENU + resId);
-    const json = await data.json();
-    setResInfo(json.data);
-  };
+  if(resInfo === null ) return <Shimmer />;
 
   const { itemCards } =
-    resInfo?.cards[4]?.groupedCard?.cardGroupMap?.REGULAR?.cards[1]?.card
-      ?.card || {};
+    resInfo?.cards[4]?.groupedCard?.cardGroupMap?.REGULAR?.cards[1]?.card?.card || {};
   console.log("itemC : ", itemCards);
   const {
     name,
@@ -34,7 +24,7 @@ const RestaurantMenu = () => {
     costForTwoMessage,
   } = resInfo?.cards[2]?.card?.card?.info || {};
 
-  return resInfo === null ? <Shimmer /> : (
+  return (
     <div className="restaurant-menu-container">
       
       <div>
